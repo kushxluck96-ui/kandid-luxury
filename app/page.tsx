@@ -6,6 +6,7 @@ import Hero from "@/components/Hero";
 import Footer from "@/components/Footer";
 import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
+import ChristmasDecorations from "@/components/ChristmasDecorations";
 
 export const metadata: Metadata = {
   title: "MiniMagic Skincare by Kandid Luxury",
@@ -49,6 +50,7 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-[#F8F8F6]">
+       <ChristmasDecorations />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

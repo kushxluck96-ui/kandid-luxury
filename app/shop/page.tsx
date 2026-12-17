@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { useCart } from "@/components/CartProvider";
+import ChristmasDecorations from "@/components/ChristmasDecorations";
 
 type Product = {
   id: string;
@@ -25,6 +26,20 @@ const slugs = [
   "revive-anti-aging-botox-face-pack",
   "pure-pearl-powder",
 ];
+
+const christmasPrices: Record<
+  string,
+  { actual: number; offer: number }
+> = {
+  "revive-anti-aging-botox-face-pack": {
+    actual: 3500,
+    offer: 3150,
+  },
+  "pure-pearl-powder": {
+    actual: 2600,
+    offer: 2350,
+  },
+};
 
 export default function ShopPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -79,18 +94,16 @@ export default function ShopPage() {
 
   function addProduct(product: Product) {
     const quantity = quantities[product.id] ?? 1;
+    const pricing = christmasPrices[product.slug];
 
-    if (product.stock_quantity < 1) return;
+    if (product.stock_quantity < 1 || !pricing) return;
 
     addToCart({
       id: product.id,
       slug: product.slug,
       name: product.name,
-      price: Number(product.price),
-      original_price:
-        product.original_price == null
-          ? null
-          : Number(product.original_price),
+      price: pricing.offer,
+      original_price: pricing.actual,
       weight: product.weight,
       image_url: product.image_url,
       quantity,
@@ -108,6 +121,7 @@ export default function ShopPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F6F2] text-[#28251F]">
+      <ChristmasDecorations />
 
       {/* HEADER */}
       <header className="sticky top-0 z-40 border-b border-black/10 bg-[#F8F7F3]/95 backdrop-blur-md">
@@ -129,12 +143,38 @@ export default function ShopPage() {
         </div>
       </header>
 
-      {/* SHOP HEADING */}
-      <section className="mx-auto flex max-w-7xl items-center justify-between px-4 py-7 sm:px-8 sm:py-5">
-        <div>
-          <h1 className="font-serif text-3xl font-light sm:text-4xl">
-            The Collection
+      {/* CHRISTMAS SALE BANNER */}
+      <section className="relative mx-3 mt-4 overflow-hidden bg-[#173D30] text-white sm:mx-8 sm:mt-6">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,255,255,0.10),transparent_35%),radial-gradient(circle_at_85%_80%,rgba(201,164,94,0.18),transparent_35%)]" />
+
+        <div className="relative px-5 py-9 text-center sm:px-10 sm:py-12">
+          <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-[#E6C98F] sm:text-xs">
+            The Season of Giving
+          </p>
+
+          <h1 className="mt-3 font-serif text-4xl font-light tracking-wide sm:text-6xl">
+            Christmas Sale
           </h1>
+
+          <p className="mx-auto mt-3 max-w-md text-[12px] leading-6 text-white/75 sm:text-sm">
+            Celebrate the season with something special.
+            Enjoy exclusive Christmas offers on our skincare essentials.
+          </p>
+
+          <div className="mx-auto mt-6 h-px w-16 bg-[#D7B875]" />
+
+          <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.28em] text-[#E6C98F] sm:text-xs">
+            Exclusive Festive Offers
+          </p>
+        </div>
+      </section>
+
+      {/* SHOP HEADING */}
+      <section className="mx-auto flex max-w-7xl items-center justify-between px-4 py-7 sm:px-8 sm:py-8">
+        <div>
+          <h2 className="font-serif text-3xl font-light sm:text-4xl">
+            The Collection
+          </h2>
 
           <p className="mt-2 text-[13px] text-[#827B70] sm:text-[10px]">
             {products.length} MiniMagic Skincare Essentials
@@ -162,6 +202,7 @@ export default function ShopPage() {
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {products.map((product, index) => {
               const quantity = quantities[product.id] ?? 1;
+              const pricing = christmasPrices[product.slug];
 
               const image =
                 product.image_url ||
@@ -173,6 +214,8 @@ export default function ShopPage() {
                 product.slug === "revive-anti-aging-botox-face-pack"
                   ? "/revive"
                   : "/pearl";
+
+              if (!pricing) return null;
 
               return (
                 <article
@@ -186,20 +229,31 @@ export default function ShopPage() {
                         index === 0 ? "bg-[#E9EFF0]" : "bg-[#EEE5D8]"
                       }`}
                     >
-                      <div className="relative aspect-square">
-                        <Image
-                          src={image}
-                          alt={product.name}
-                          fill
-                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          className="object-contain p-3 transition-transform duration-300 sm:p-5"
-                        />
-                      </div>
+                      
+<div className="relative aspect-square">
+  <Image
+    src={image}
+    alt={product.name}
+    fill
+    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+    className="object-contain p-3 transition-transform duration-300 sm:p-5"
+  />
+
+  
+
+
+
+</div>
+
 
                       <span className="absolute left-2 top-2 bg-white/90 px-2 py-1.5 text-[10px] font-medium uppercase tracking-wide text-[#827B70] sm:text-[8px]">
                         {product.stock_quantity > 0
                           ? "Available"
                           : "Sold out"}
+                      </span>
+
+                      <span className="absolute right-2 top-2 bg-[#9D2929] px-2 py-1.5 text-[9px] font-semibold uppercase tracking-wide text-white sm:text-[8px]">
+                        Christmas Offer
                       </span>
                     </div>
                   </Link>
@@ -207,25 +261,25 @@ export default function ShopPage() {
                   {/* PRODUCT INFORMATION */}
                   <div className="p-3 sm:p-4">
                     <Link href={productLink}>
-                      <h2 className="min-h-[48px] line-clamp-2 text-[14px] font-medium leading-5 sm:min-h-[38px] sm:text-sm">
+                      <h3 className="min-h-[48px] line-clamp-2 text-[14px] font-medium leading-5 sm:min-h-[38px] sm:text-sm">
                         {product.name}
-                      </h2>
+                      </h3>
                     </Link>
 
-                    {/* PRICE */}
+                    {/* CHRISTMAS PRICE */}
                     <div className="mt-2 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
-                      <span className="text-[16px] font-semibold sm:text-sm">
-                        {money(Number(product.price))}
+                      <span className="text-[16px] font-semibold text-[#9D2929] sm:text-sm">
+                        {money(pricing.offer)}
                       </span>
 
-                      {product.original_price != null &&
-                        Number(product.original_price) >
-                          Number(product.price) && (
-                          <span className="text-[11px] text-[#928B80] line-through sm:text-[10px]">
-                            {money(Number(product.original_price))}
-                          </span>
-                        )}
+                      <span className="text-[11px] text-[#928B80] line-through sm:text-[10px]">
+                        {money(pricing.actual)}
+                      </span>
                     </div>
+
+                    <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-[#9D2929]">
+                      Christmas special price
+                    </p>
 
                     {product.weight && (
                       <p className="mt-2 text-[12px] text-[#827B70] sm:text-[10px]">
@@ -315,6 +369,10 @@ export default function ShopPage() {
       <footer className="border-t border-black/10 bg-[#F0EEE8] px-4 py-7 text-center">
         <p className="font-serif text-base tracking-[0.18em]">
           KANDID LUXURY
+        </p>
+
+        <p className="mt-2 text-[10px] uppercase tracking-[0.2em] text-[#827B70]">
+          Season's Greetings
         </p>
 
         <Link
