@@ -225,36 +225,85 @@ export default function CheckoutPage() {
     }
   }
 
-  async function postJSON(
-    url: string,
-    body: unknown
-  ): Promise<Record<string, unknown>> {
-    const response = await fetch(url, {
+  
+async function postJSON(
+  url: string,
+  body: unknown
+): Promise<Record<string, unknown>> {
+  let response: Response;
+
+  try {
+    response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
       body: JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch (error) {
+    console.error("Checkout network request failed:", {
+      url,
+      error,
     });
 
-    const data: unknown = await response.json();
-
-    if (!data || typeof data !== "object") {
-      throw new Error(
-        "We received an unexpected response. Please check your order status before trying again."
-      );
-    }
-
-    const result = data as Record<string, unknown>;
-
-    if (!response.ok) {
-      throw new Error(
-        typeof result.error === "string"
-          ? result.error
-          : "Something went wrong. Please try again."
-      );
-    }
-
-    return result;
+    throw new Error(
+      "Unable to connect to the payment server. Please check your order status before retrying."
+    );
   }
+
+  // Read the response as text first, rather than assuming JSON.
+  const responseText = await response.text();
+
+  if (!responseText.trim()) {
+    console.error("Empty API response:", {
+      url,
+      status: response.status,
+      statusText: response.statusText,
+    });
+
+    throw new Error(
+      `The payment server returned an empty response (HTTP ${response.status}). Please check your order status before retrying.`
+    );
+  }
+
+  let data: unknown;
+
+  try {
+    data = JSON.parse(responseText);
+  } catch (error) {
+    console.error("Invalid JSON returned by API:", {
+      url,
+      status: response.status,
+      statusText: response.statusText,
+      response: responseText.slice(0, 2000),
+      error,
+    });
+
+    throw new Error(
+      "The payment server returned an invalid response. Please check your order status before retrying."
+    );
+  }
+
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error(
+      "The payment server returned an unexpected response. Please check your order status."
+    );
+  }
+
+  const result = data as Record<string, unknown>;
+
+  if (!response.ok) {
+    throw new Error(
+      typeof result.error === "string"
+        ? result.error
+        : `Payment request failed (HTTP ${response.status}).`
+    );
+  }
+
+  return result;
+}
 
   async function handleCheckout(
     event: React.FormEvent<HTMLFormElement>
